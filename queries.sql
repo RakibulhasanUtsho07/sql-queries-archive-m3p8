@@ -1,5 +1,8 @@
--- Query 1
--- Booking History (INNER JOIN দিয়ে Users, Events, Bookings; Cancelled Booking সহ)
+
+-- Query 1: Booking History
+-- Retrieve all bookings, including confirmed and cancelled bookings,
+-- along with the corresponding user and event information.
+
 SELECT
     b.id AS booking_id,
     u.full_name AS user_name,
@@ -13,8 +16,11 @@ INNER JOIN users u ON b.user_id = u.id
 INNER JOIN events e ON b.event_id = e.id
 ORDER BY b.booked_at DESC, b.id DESC;
 
--- Query 2
--- Events with No Booking History (NOT EXISTS; শুধু Cancelled থাকলেও history আছে বলে গণ্য হবে)
+
+-- Query 2: Events with No Booking History
+-- Find events that have never received any bookings.
+-- Cancelled bookings are also considered booking history.
+
 SELECT
     e.id AS event_id,
     e.title AS event_title,
@@ -28,8 +34,10 @@ WHERE NOT EXISTS (
 )
 ORDER BY e.event_date ASC, e.id ASC;
 
--- Query 3
--- Available Tech Events (WHERE, AND এবং ORDER BY)
+
+-- Query 3: Available Technology Events
+-- Find published technology events that have available seats.
+
 SELECT
     e.id AS event_id,
     e.title AS event_title,
@@ -42,8 +50,11 @@ WHERE LOWER(e.category) = 'tech'
   AND e.status = 'published'
 ORDER BY e.event_date ASC, e.id ASC;
 
--- Query 4
--- Ticket Sales and Revenue (Confirmed bookings: WHERE, GROUP BY, HAVING, COUNT, SUM)
+
+-- Query 4: Ticket Sales and Revenue
+-- Calculate confirmed bookings, total tickets sold, and revenue
+-- for events with more than one confirmed booking.
+
 SELECT
     e.id AS event_id,
     e.title AS event_title,
@@ -54,5 +65,5 @@ FROM events e
 INNER JOIN bookings b ON e.id = b.event_id
 WHERE b.status = 'confirmed'
 GROUP BY e.id, e.title
-HAVING SUM(b.quantity) > 0
+HAVING COUNT(b.id) > 1
 ORDER BY total_revenue DESC, e.id ASC;

@@ -1,10 +1,10 @@
 # SQL Queries
 
-This file contains four SQL queries for managing and analyzing event booking information.
+This file contains four SQL queries for the EventHive Event Booking System.
 
-## Query 1: Booking History
+## Query 1: Booking History (INNER JOIN)
 
-**Description:** This query retrieves the complete booking history, including both confirmed and cancelled bookings. It combines information from the Users, Events, and Bookings tables using INNER JOIN.
+**Description:** Retrieves all bookings, including confirmed and cancelled bookings, with user and event information.
 
 ```sql
 SELECT
@@ -21,9 +21,9 @@ INNER JOIN events e ON b.event_id = e.id
 ORDER BY b.booked_at DESC, b.id DESC;
 ```
 
-## Query 2: Events with No Booking History
+## Query 2: Events with No Booking History (NOT EXISTS)
 
-**Description:** This query finds all events that have no booking records. It uses NOT EXISTS to check whether an event has any associated bookings. Even cancelled bookings are considered booking history.
+**Description:** Finds events that have never received any bookings, including cancelled bookings as booking history.
 
 ```sql
 SELECT
@@ -40,9 +40,9 @@ WHERE NOT EXISTS (
 ORDER BY e.event_date ASC, e.id ASC;
 ```
 
-## Query 3: Available Tech Events
+## Query 3: Available Tech Events (WHERE)
 
-**Description:** This query retrieves all published technology events that have available seats. It uses WHERE and AND conditions to filter the events and ORDER BY to sort them by event date.
+**Description:** Retrieves published technology events that have available seats.
 
 ```sql
 SELECT
@@ -53,14 +53,14 @@ SELECT
     e.available_seats
 FROM events e
 WHERE LOWER(e.category) = 'tech'
-    AND e.available_seats > 0
-    AND e.status = 'published'
+  AND e.available_seats > 0
+  AND e.status = 'published'
 ORDER BY e.event_date ASC, e.id ASC;
 ```
 
-## Query 4: Ticket Sales and Revenue
+## Query 4: Ticket Sales and Revenue (GROUP BY and HAVING)
 
-**Description:** This query calculates the total number of confirmed bookings, tickets sold, and revenue generated for each event. It uses COUNT(), SUM(), GROUP BY, and HAVING to perform aggregate calculations and filter the results.
+**Description:** Calculates confirmed bookings, total tickets sold, and revenue for events with more than one confirmed booking.
 
 ```sql
 SELECT
@@ -73,6 +73,20 @@ FROM events e
 INNER JOIN bookings b ON e.id = b.event_id
 WHERE b.status = 'confirmed'
 GROUP BY e.id, e.title
-HAVING SUM(b.quantity) > 0
+HAVING COUNT(b.id) > 1
 ORDER BY total_revenue DESC, e.id ASC;
 ```
+
+## SQL Concepts Used
+
+- INNER JOIN
+- NOT EXISTS
+- WHERE and AND
+- GROUP BY and HAVING
+- COUNT() and SUM()
+- ORDER BY
+- Table Aliases
+
+## Conclusion
+
+These four queries demonstrate essential SQL operations for retrieving, filtering, and analyzing event booking information in the EventHive system.
